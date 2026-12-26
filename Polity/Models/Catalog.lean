@@ -6,6 +6,7 @@ import Polity.Models.Evaluation
 import Polity.Models.Health
 import Polity.Models.AiLabour.Doc
 import Polity.Data.Catalog
+import Polity.Models.PensionCalc
 
 /-!
 # The models, documented
@@ -406,8 +407,73 @@ def spendingInWages : Model where
   implementation := "Polity.Health.wageShare"
   source := source% Polity.Health.wageShare
 
+/-- The pension calculator's model of the statutory pension, written in the model language. -/
+def pensionCalculator : Model where
+  id := "pension-calculator"
+  name := "The statutory pension of one person"
+  summary := "A person's gross and net statutory pension by the age it starts, and what it is \
+    worth in expectation: expected sums, the value today and the internal rate of return, from \
+    the cohort life tables."
+  description := #[
+    "The pension a month is the earnings points times the access factor times the Rentenwert. \
+    The points come from the years of contributions, each year's earnings capped at that year's \
+    ceiling, and from raising children. The access factor is 0.3 % lower for each month drawn \
+    before the Regelaltersgrenze of the birth year (unless 45 years entitle to a pension without \
+    deductions from an age between 63 and 65) and 0.5 % higher for each month after it; the \
+    pension can start at 63 at the earliest, after 35 years.",
+    "The net pension is the gross less half the general health contribution and half the fund's \
+    additional contribution, the whole care contribution (with the surcharge for the childless), \
+    and the income tax, solidarity surcharge and church tax that the pension adds to the \
+    household's: the taxable share fixed by the year the pension starts, the tax-free part fixed \
+    in euros and eroded by inflation, the tariff of 2026, joint assessment with the spouse while \
+    the spouse lives.",
+    "Each year's payments are weighted by the probability of being alive, from the cohort life \
+    tables of Destatis for the person's birth year and sex, given alive today. A spouse gets 55 % \
+    of the pension after the person's death (25 % for two years below 47), less 40 % of the \
+    spouse's own net income above the allowance, weighted by the probability that the person \
+    has died and the spouse lives, independently of each other.",
+    "The internal rate of return is the real discount rate at which the expected pensions are \
+    worth as much as the expected contributions: the employee's half, or the whole contribution, \
+    which the employer pays as part of the cost of the wage. After tax, the contributions count \
+    net of the income tax their deduction saves (and the employer's half net of the tax it would \
+    bear as wages), the pensions net of health insurance and tax.",
+    "The model is written once in the model language of polity (docs/model-language.md); the \
+    analysis evaluates it in Lean, the website runs the TypeScript generated from it."]
+  formulas := #[
+    "pension a month = earnings points × Rentenzugangsfaktor × Rentenwert",
+    "Rentenzugangsfaktor = 1 − 0.003 × months early + 0.005 × months late",
+    "S(a) = Π_{k = today}^{a − 1} (1 − q_k), the probability of being alive at age a",
+    "expected pensions = Σ_a ½ (S(a) + S(a + 1)) × pension(a)",
+    "IRR: Σ_a (expected pensions(a) − expected contributions(a)) ÷ (1 + r)^(a + ½ − today) = 0"]
+  assumptions := #[
+    "Wages and the Rentenwert rise at the same real rate, before and after the start, and the \
+    contribution rate stays at 18.6 % after 2027; the Rentenwert follows wages without the \
+    sustainability factor or the hold line of 48 %.",
+    "The person earns the same multiple of the average every year of contributions, and the \
+    years are contiguous; the past is valued with the same real growth, at each year's \
+    contribution rate and ceiling.",
+    "The law of 2026 holds for life, including the tax tariff, which is assumed to rise with \
+    prices; the full credit for children born before 1992 (law of December 2025) applies.",
+    "The cohort life tables (medium variant) describe the person and the spouse, who die \
+    independently of each other; they are averages of a whole cohort, not of the person's health, \
+    education or income, with which life expectancy rises.",
+    "Survivors' pensions are counted only for deaths after the start of the pension; orphans' \
+    pensions, pensions for reduced earning capacity, the Grundrente and remarriage are left out.",
+    "Income other than pensions is left out of taxes and of the voluntary health insurance."]
+  parameters := (PensionCalc.grv.module.entries.foldl (fun acc f => (Lang.closureOf #[f]).foldl
+      (fun acc g => g.body.reads acc) acc) (#[], #[])).1.map fun p =>
+    (p.description, s!"{Lang.shortest p.value}{p.unit}")
+  references := #[
+    "SGB VI §§ 35–38, 46, 56, 63–77, 97, 235–236b, 249; EStG §§ 9a, 10, 22, 32a; SolZG; \
+    SGB V §§ 241, 247, 249a; SGB XI §§ 55, 59 (gesetze-im-internet.de, 26 December 2026)",
+    "Destatis, Kohortensterbetafeln für Deutschland 1926–2026 (2026)",
+    "Ohsmann, S. and Stolz, U. (2004): Entwicklung der Rendite in der gesetzlichen \
+    Rentenversicherung. Die Angestelltenversicherung 51(2), 56–62"]
+  implementation := "Polity.PensionCalc.Grv"
+  source := source% Polity.PensionCalc.Grv.grossMonthly
+
 /-- Every model, in the order of the list of models. -/
-def all : Array Model := #[costPerOldPerson, costFrontier, lifeCycle, wageBillReturn, median,
+def all : Array Model := #[pensionCalculator, costPerOldPerson, costFrontier, lifeCycle, wageBillReturn, median,
   crisisRules, crisesAtRandom, economicCrisis, realPrices, indexNumbers, trendEvaluation, healthRegression,
   highPerformers, spendingInWages, aiLabourMarket, aiLabourCalibration, aiValueChain]
 

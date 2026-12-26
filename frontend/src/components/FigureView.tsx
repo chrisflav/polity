@@ -7,6 +7,7 @@ import { DecadeBars } from "./DecadeBars";
 import { ReformRail } from "./ReformRail";
 import { Figure as StatFigure } from "./Panels";
 import { lineColor, LineChart } from "./LineChart";
+import { PensionCalculator } from "./PensionCalculator";
 import { ScatterChart } from "./ScatterChart";
 
 /** The swatches of a figure's lines or segments, when there is more than one. */
@@ -82,6 +83,8 @@ function Custom({ figure }: { figure: Figure }) {
       };
       return <CrisisTimeline {...p} />;
     }
+    case "pensionCalculator":
+      return <PensionCalculator scheme={(figure.payload as { scheme: string }).scheme} />;
     case "reformRail":
       return <ReformRail reforms={figure.payload as Reform[]} from={1950} to={new Date().getFullYear() + 2} />;
     default:

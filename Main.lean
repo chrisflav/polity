@@ -7,7 +7,7 @@ import Polity
 polity fetch [--data dir] [--country CODE]... [--indicator ID]...   refresh the series store
 polity serve [--data dir] [--port N] [--host H] [--static dir]      serve the API (and frontend)
 polity freeze [--data dir] [--reform ID]... [--refreeze]            fix reform trends in advance
-polity gen-ts [path]                                                write the TypeScript types
+polity gen-ts [path]                                                write the TypeScript types and models
 polity build-site [--data dir] [--out dir]                          write the static site's data
 ```
 -/
@@ -127,11 +127,16 @@ def freezeCmd (args : List String) : IO UInt32 := do
 /-- Where `gen-ts` writes unless told otherwise. -/
 def typeScriptPath : System.FilePath := "frontend/src/api/types.gen.ts"
 
+/-- Write the TypeScript types, and the models written in the model language with their golden
+cases (`Polity.PensionCalc.generatedFiles`). -/
 def genTs (args : List String) : IO UInt32 := do
   let path := args.head?.map System.FilePath.mk |>.getD typeScriptPath
-  if let some parent := path.parent then IO.FS.createDirAll parent
-  IO.FS.writeFile path Api.typeScript
-  IO.println s!"wrote {path}"
+  let files := #[(path, Api.typeScript)] ++
+    PensionCalc.generatedFiles.map fun (p, c) => (System.FilePath.mk p, c)
+  for (path, contents) in files do
+    if let some parent := path.parent then IO.FS.createDirAll parent
+    IO.FS.writeFile path contents
+    IO.println s!"wrote {path}"
   return 0
 
 /-- Where `build-site` writes unless told otherwise: the frontend serves it as `/site`. -/

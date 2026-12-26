@@ -7,6 +7,7 @@ import Polity.Analyses.ThenAndNow
 import Polity.Analyses.Reforms
 import Polity.Analyses.Health
 import Polity.Analyses.AiLabour
+import Polity.Analyses.PensionCalculator
 
 /-!
 # The analyses
@@ -26,6 +27,7 @@ def all : Array Site.Entry := #[
   { doc := ThenAndNow.doc.toPart, source := source% ThenAndNow.doc },
   { doc := Reforms.doc.toPart, source := source% Reforms.doc },
   { doc := Health.doc.toPart, source := source% Health.doc },
-  { doc := AiLabour.doc.toPart, source := source% AiLabour.doc }] ++ Reforms.pages
+  { doc := AiLabour.doc.toPart, source := source% AiLabour.doc },
+  { doc := PensionCalculator.doc.toPart, source := source% PensionCalculator.doc }] ++ Reforms.pages
 
 end Polity.Analyses

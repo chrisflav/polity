@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",
     "format": "prettier --write .",
-    "lint": "prettier --check ."
+    "lint": "prettier --check .",
+    "test": "vitest run"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible-next": "5.3.0",
@@ -18,8 +19,10 @@
   "devDependencies": {
     "@babel/core": "7.29.7",
     "@preact/preset-vite": "2.10.6",
+    "happy-dom": "21.0.4",
     "prettier": "3.6.2",
     "typescript": "5.9.3",
-    "vite": "8.3.5"
+    "vite": "8.3.5",
+    "vitest": "5.1.2"
   }
 }
