@@ -622,7 +622,7 @@ anchor := "do-pupils-learn-less"
 Der Anteil der 15-Jährigen unter dem Mindestniveau bei PISA {value lowMathsMove}[] in Mathematik, {value lowReadingMove}[] im Lesen und {value lowScienceMove}[] in den Naturwissenschaften. Die Durchschnittspunktzahl in Mathematik {value pisaMathsMove}[]. Der Anteil der jungen Erwachsenen mit tertiärem Abschluss {value tertiaryMove}[], und der Anteil der frühen Schul- und Ausbildungsabgänger {value earlyMove}[]. Beide stammen aus der Arbeitskräfteerhebung, in der Eurostat Brüche {value schoolBreaks}[] kennzeichnet.
 
 :::figure pisa
-Durchschnittliche Punktzahlen der 15-Jährigen in den PISA-Tests der OECD (Programme for International Student Assessment). Die Runden finden {value pisaRounds}[] statt. {value pisaVintage}[]
+Durchschnittliche Punktzahlen der 15-Jährigen in den PISA-Tests der OECD (Programme for International Student Assessment). Die Runden finden {value pisaRounds}[]. {value pisaVintage}[]
 :::
 
 :::figure pisaLow
